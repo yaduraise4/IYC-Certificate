@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>IYC 2026 Certificate Portal</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+text-align:center;
+background: linear-gradient(135deg,#1a002f,#3a0066);
+color:white;
+padding:20px;
+}
+
+input{
+padding:12px;
+font-size:16px;
+width:260px;
+border-radius:6px;
+border:none;
+margin-top:10px;
+}
+
+button{
+padding:12px 25px;
+margin-top:15px;
+font-size:16px;
+background:#7b2cff;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+canvas{
+margin-top:20px;
+max-width:95%;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>International Youth Conference 2026</h2>
+<h3>AI Certificate Generator</h3>
+
+<input type="text" id="nameInput" placeholder="Enter your full name">
+<br>
+
+<button onclick="generateCertificate()">Generate Certificate</button>
+
+<br>
+<canvas id="canvas"></canvas>
+
+<br>
+<button onclick="downloadCertificate()">Download Certificate</button>
+
+<script>
+
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+let img = new Image();
+img.src = "certificate.png";
+
+img.onload = function(){
+canvas.width = img.width;
+canvas.height = img.height;
+ctx.drawImage(img,0,0);
+}
+
+// Generate unique certificate ID
+function generateID(){
+return "IYC-"+Math.floor(100000 + Math.random() * 900000);
+}
+
+function generateCertificate(){
+
+let name = document.getElementById("nameInput").value;
+
+if(!name){
+alert("Please enter name");
+return;
+}
+
+let certID = generateID();
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(img,0,0);
+
+// Auto resize font based on name length
+let fontSize = 250;
+if(name.length > 20) fontSize = 145;
+if(name.length > 30) fontSize = 135;
+
+ctx.font = fontSize + "px Playfair Display";
+ctx.fillStyle = "#000";
+ctx.textAlign = "center";
+
+// NAME POSITION (adjust once based on your design)
+ctx.fillText(name, canvas.width/2, canvas.height/2 + 200);
+
+// Certificate ID
+ctx.font = "10px Playfair Display";
+ctx.fillText(certID, canvas.width-150, canvas.height-40);
+
+// Generate QR Code
+let qr = document.createElement("div");
+
+new QRCode(qr,{
+text: certID,
+width:100,
+height:100
+});
+
+setTimeout(()=>{
+
+let qrImg = qr.querySelector("img");
+
+ctx.drawImage(qrImg, canvas.width-150, canvas.height-150);
+
+},300);
+
+}
+
+function downloadCertificate(){
+
+let link = document.createElement("a");
+
+link.download = "IYC_Certificate.png";
+
+link.href = canvas.toDataURL("image/png");
+
+link.click();
+
+}
+
+</script>
+
+</body>
+</html>
